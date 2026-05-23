@@ -1,0 +1,13 @@
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "student@test.com",
+  "password": "test1234"
+}
+###
+POST http://localhost:3000/quizzes/{88}/start
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjcxZjIxMzRlLTVhYTItNDYyMi04MTIwLTVmOGZjMDUxMGJiMyIsImVtYWlsIjoic3R1ZGVudEB0ZXN0LmNvbSIsInJvbGUiOiJTVFVERU5UIiwiaWF0IjoxNzc5MzE2Mjc3LCJleHAiOjE3Nzk5MjEwNzd9.cB9clvVmy5XqbrgnQLZeE38FJvt9sKyDkKeQmFb6juQ
+
+###
+GET http://localhost:3000/quizzes?page=1&limit=5

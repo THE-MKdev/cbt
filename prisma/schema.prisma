@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  role      Role      @default(STUDENT)
+  name      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  attempts  Attempt[]
+}
+
+model Quiz {
+  id          String     @id @default(uuid())
+  title       String
+  description String?
+  duration    Int
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  questions   Question[]
+  attempts    Attempt[]
+}
+
+model Question {
+  id            String   @id @default(uuid())
+  quizId        String
+  text          String
+  type          String   @default("multiple_choice")
+  options       Json
+  correctAnswer String
+
+  quiz    Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers Answer[]            // add onDelete: Cascade here isn't needed; the cascade on the relation from Answer to Question is what matters
+}
+model Attempt {
+  id        String    @id @default(uuid())
+  userId    String
+  quizId    String
+  score     Float?
+  startTime DateTime  @default(now())
+  endTime   DateTime?
+  completed Boolean   @default(false)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz      Quiz      @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers   Answer[]
+
+  @@unique([userId, quizId])
+}
+model Answer {
+  id           String   @id @default(uuid())
+  attemptId    String
+  questionId   String
+  chosenOption String
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
